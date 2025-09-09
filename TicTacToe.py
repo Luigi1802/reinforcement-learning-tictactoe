@@ -38,7 +38,7 @@ class TicTacToe:
             win = True
         # diagonal win
         elif (all(cell == last_player for cell in self.grid[0::4]) or
-              all(cell == last_player for cell in self.grid[6::-2])):
+              all(cell == last_player for cell in self.grid[6:1:-2])):
             win = True
         return win
 
