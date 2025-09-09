@@ -29,16 +29,13 @@ def opponent_random(tictactoe_game):
     allowed_moves = tictactoe_game.allowed_moves()
     assert len(allowed_moves) > 0, "No free cell to play."
     # select random move among valid moves
-    random_move = random.randint(0, len(allowed_moves)-1)
-    # play random move
-    tictactoe_game.play(allowed_moves[random_move])
+    tictactoe_game.play(random.choice(allowed_moves))
 
 def opponent_next(tictactoe_game):
     # check if a valid moves creates win
     winning_moves = find_winning_moves(tictactoe_game)
     if len(winning_moves) > 0:
-        random_winning_move = random.randint(0, len(winning_moves) - 1)
-        tictactoe_game.play(winning_moves[random_winning_move])
+        tictactoe_game.play(random.choice(winning_moves))
         return
     allowed_moves = tictactoe_game.allowed_moves()
     # check if there are valid moves making the opponent win
@@ -48,8 +45,7 @@ def opponent_next(tictactoe_game):
         tictactoe_game.undo()
         if len(opponent_winning_moves) > 0:
             # play the move where the opponent can't play his winning move
-            random_blocking_move = random.randint(0, len(opponent_winning_moves) - 1)
-            tictactoe_game.play(opponent_winning_moves[random_blocking_move])
+            tictactoe_game.play(random.choice(opponent_winning_moves))
             return
     # else, play random move
     opponent_random(tictactoe_game)
@@ -74,16 +70,20 @@ def greedy_move(value_function, tictactoe_game):
     # return random best value move
     return random.choice(best_moves)
 
-def play_game(value_function, opponent_play, step):
+def play_game(value_function, opponent_play, step=0.1, explore=0.05):
     game = TicTacToe()
     game.play(greedy_move(value_function, game))
     previous_state = hash(game)
     opponent_play(game)
     while not game.has_winner() and not game.is_draw():
-        game.play(greedy_move(value_function, game))
-        if random.randint(1,100) > 5:
-            # 5% of the time, explore
+        if random.random() < (1 - explore):
+            # greedy
+            game.play(greedy_move(value_function, game))
             value_function[previous_state] = value_function[previous_state] + step * (value_function[hash(game)] - value_function[previous_state])
+        else:
+            # explore
+            opponent_random(game)
+            # no value function adjusting
         previous_state = hash(game)
         if game.has_winner() or game.is_draw():
             break
@@ -101,7 +101,7 @@ x_win = 0
 o_win = 0
 tie = 0
 for i in range (nb_games):
-    game_iter = play_game(value_function, opponent_random, 0.1)
+    game_iter = play_game(value_function, opponent_random, 0.1, 0.05)
     if game_iter.is_draw():
         tie += 1
     elif game_iter.cellsHistory[-1]["player"] == "X" and game_iter.has_winner():
