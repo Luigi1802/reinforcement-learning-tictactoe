@@ -1,4 +1,6 @@
 class TicTacToe:
+    player_swap = {"X": "O", "O": "X"}
+
     def __init__(self):
         self.grid = ["","","","","","","","",""]
         self.nextPlayer = "X"
@@ -13,15 +15,15 @@ class TicTacToe:
         display_string += "- - - - - - -"
         return display_string
 
+    def __hash__(self):
+        return hash("".join(self.grid))
+
     def play(self, cell):
         assert 0 <= cell <= 8, "Invalid cell number."
         assert self.grid[cell] == "", "The cell is already occupied."
         self.grid[cell] = self.nextPlayer
         self.cellsHistory.append({"player":self.nextPlayer, "cell": cell})
-        if self.nextPlayer == "X":
-            self.nextPlayer = "O"
-        else:
-            self.nextPlayer = "X"
+        self.nextPlayer = self.player_swap[self.nextPlayer]
 
     def has_winner(self):
         win = False
@@ -44,6 +46,7 @@ class TicTacToe:
 
     def is_draw(self):
         return self.has_winner() == False and "" not in self.grid
+    # allowed_moves
 
     def reset(self):
         self.grid = ["", "", "", "", "", "", "", "", ""]
@@ -53,10 +56,7 @@ class TicTacToe:
         assert len(self.cellsHistory) > 0, "All cells are empty."
         last_move = self.cellsHistory.pop()
         self.grid[last_move["cell"]] = ""
-        if last_move["player"] == "X":
-            self.nextPlayer = "O"
-        else:
-            self.nextPlayer = "X"
+        self.nextPlayer = last_move["player"]
 
     def allowed_moves(self):
         valid_moves = []
